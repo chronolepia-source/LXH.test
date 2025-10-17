@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>罗小黑角色匹配测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a89cc, #4a69bd);
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 137, 204, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .intro {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .question-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .question-container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4a69bd;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-number::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #4a69bd;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            border-color: #6a89cc;
+            background-color: #f8fbff;
+        }
+        
+        .option.selected {
+            border-color: #4a69bd;
+            background-color: #eef4ff;
+            font-weight: bold;
+        }
+        
+        .option input {
+            margin-right: 10px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4a69bd;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #3c5aa8;
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        #prev-btn {
+            background-color: #95afc0;
+        }
+        
+        #prev-btn:hover {
+            background-color: #7e9cb0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #4a69bd;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            color: #4a69bd;
+            margin-bottom: 20px;
+        }
+        
+        .character-name {
+            font-size: 2.5rem;
+            color: #3c5aa8;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .character-desc {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        
+        .restart-btn {
+            background-color: #6a89cc;
+            margin-top: 20px;
+        }
+        
+        .character-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background-color: #f0f8ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #4a69bd;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 创作者标识样式 */
+        .creator-credit {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #6a89cc;
+            font-size: 1rem;
+            border-top: 1px solid #e0e0e0;
+            background-color: rgba(240, 248, 255, 0.7);
+        }
+        
+        .creator-credit span {
+            font-weight: bold;
+            color: #4a69bd;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-container {
+                padding: 15px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .creator-credit {
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>罗小黑角色匹配测试</h1>
+            <p class="intro">回答以下问题，找出你最像《罗小黑战记》中的哪个角色！</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div id="questions-container">
+            <!-- 问题将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="navigation">
+            <button id="prev-btn" disabled>上一题</button>
+            <button id="next-btn">下一题</button>
+            <button id="submit-btn" style="display: none;">查看结果</button>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <div class="character-image" id="character-image">?</div>
+            <h2 class="result-title">你的测试结果是：</h2>
+            <div class="character-name" id="character-name"></div>
+            <p class="character-desc" id="character-desc"></p>
+            <button class="restart-btn" id="restart-btn">重新测试</button>
+        </div>
+    </div>
+    
+    <!-- 创作者标识 -->
+    <div class="creator-credit">
+        本测试属于：<span>妖精论坛</span>
+    </div>
+
+    <script>
+        // 问题数据
+        const questions = [
+            {
+                text: "在团队中，你通常扮演什么角色？",
+                options: [
+                    { text: "A. 默默观察，关键时刻出手", characters: ["小黑", "鹿野", "无限"] },
+                    { text: "B. 照顾大家，温柔细心", characters: ["小白", "清凝"] },
+                    { text: "C. 领导决策，掌控全局", characters: ["老君", "阿根"] },
+                    { text: "D. 活泼搞怪，调节气氛", characters: ["山新", "玄离"] },
+                    { text: "E. 随性而为，不太合群", characters: ["风息", "哪吒"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你更擅长哪种能力？",
+                options: [
+                    { text: "A. 空间操控 / 瞬间移动", characters: ["无限", "小黑"] },
+                    { text: "B. 金属操控 / 建造能力", characters: ["风息", "小黑"] },
+                    { text: "C. 火焰掌控", characters: ["哪吒", "玄离"] },
+                    { text: "D. 冰系能力", characters: ["阿根", "玄离"] },
+                    { text: "E. 治愈与辅助", characters: ["清凝", "山新", "小白", "老君", "鹿野"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "遇到争执时，你通常会？",
+                options: [
+                    { text: "A. 讲道理，分析对错", characters: ["无限", "小黑"] },
+                    { text: "B. 直接动手解决", characters: ["哪吒", "池年", "玄离"] },
+                    { text: "C. 试图调解双方", characters: ["小白", "阿根"] },
+                    { text: "D. 冷眼旁观", characters: ["鹿野"] },
+                    { text: "E. 站在自己人这边", characters: ["风息", "玄离"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你更喜欢哪种生活环境？",
+                options: [
+                    { text: "A. 森林或大自然", characters: ["小黑", "玄离", "风息", "池年"] },
+                    { text: "B. 现代城市", characters: ["小白"] },
+                    { text: "C. 深山隐居处", characters: ["老君", "阿根"] },
+                    { text: "D. 热闹的市集", characters: ["山新", "清凝"] },
+                    { text: "E. 随遇而安，哪里都行", characters: ["鹿野", "哪吒"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "别人对你的第一印象是？",
+                options: [
+                    { text: "A. 高冷难接近", characters: ["无限", "鹿野"] },
+                    { text: "B. 可爱亲切", characters: ["小白", "清凝"] },
+                    { text: "C. 活泼热情", characters: ["山新", "玄离", "清凝"] },
+                    { text: "D. 神秘强大", characters: ["老君", "风息", "阿根"] },
+                    { text: "E. 随和但有点懒", characters: ["老君", "哪吒", "无限"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你如何看待\"人类与自然\"的关系？",
+                options: [
+                    { text: "A. 应该和谐共存", characters: ["小黑", "老君", "小白", "清凝"] },
+                    { text: "B. 人类破坏自然，应该抵制", characters: ["风息", "池年"] },
+                    { text: "C. 顺其自然就好", characters: ["阿根", "无限", "鹿野"] },
+                    { text: "D. 用科技与自然平衡", characters: ["池年", "山新"] },
+                    { text: "E. 不太关心这个问题", characters: ["哪吒", "玄离"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你最喜欢的休闲方式是？",
+                options: [
+                    { text: "A. 睡觉或发呆", characters: ["玄离", "小白"] },
+                    { text: "B. 和朋友一起玩", characters: ["山新", "小黑", "玄离", "小白"] },
+                    { text: "C. 独自修炼 / 学习", characters: ["无限", "鹿野", "阿根"] },
+                    { text: "D. 帮助别人/妖", characters: ["清凝", "风息"] },
+                    { text: "E. 到处探险", characters: ["小黑", "清凝"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你对待\"食物\"的态度是？",
+                options: [
+                    { text: "A. 超级爱吃，特别是肉", characters: ["小黑", "玄离"] },
+                    { text: "B. 喜欢尝试各种美食", characters: ["山新", "鹿野", "哪吒", "清凝", "老君"] },
+                    { text: "C. 对吃不太在意", characters: ["无限", "池年"] },
+                    { text: "D. 喜欢自己做料理", characters: ["小白", "清凝"] },
+                    { text: "E. 只吃喜欢的几样", characters: ["风息"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你的责任感表现在？",
+                options: [
+                    { text: "A. 保护身边的人", characters: ["阿根", "小黑", "玄离", "风息"] },
+                    { text: "B. 维护世界平衡", characters: ["无限", "池年"] },
+                    { text: "C. 完成自己的使命", characters: ["老君", "鹿野"] },
+                    { text: "D. 帮助弱小", characters: ["清凝", "小白"] },
+                    { text: "E. 随心情而定", characters: ["哪吒", "山新"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "交朋友时，你更看重？",
+                options: [
+                    { text: "A. 真心与信任", characters: ["小黑", "清凝"] },
+                    { text: "B. 共同的兴趣", characters: ["山新", "小白", "玄离", "风息"] },
+                    { text: "C. 对方的品格", characters: ["鹿野", "池年"] },
+                    { text: "D. 不强求，顺其自然", characters: ["老君", "阿根"] },
+                    { text: "E. 对方是否强大有趣", characters: ["哪吒", "山新"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            },
+            {
+                text: "你觉得自己最大的特点是？",
+                options: [
+                    { text: "A. 单纯直接", characters: ["小黑", "小白", "玄离"] },
+                    { text: "B. 温柔体贴", characters: ["清凝", "阿根"] },
+                    { text: "C. 强大可靠", characters: ["无限", "池年", "鹿野", "风息"] },
+                    { text: "D. 幽默有趣", characters: ["山新", "哪吒"] },
+                    { text: "E. 深藏不露", characters: ["老君"] },
+                    { text: "F. 全都不是", characters: [] }
+                ]
+            }
+        ];
+
+        // 角色描述
+        const characterDescriptions = {
+            "小黑": "你像小黑一样，单纯善良，关键时刻总能挺身而出。虽然有时会迷茫，但内心坚定，重视朋友和信任。",
+            "无限": "你像无限一样，冷静理性，能力强大。表面高冷，实则内心温柔，总是在默默守护着重要的人。",
+            "小白": "你像小白一样，温柔善良，善解人意。总是照顾他人感受，是团队中的温暖存在。",
+            "老君": "你像老君一样，智慧深沉，掌控大局。虽然看起来随性，但内心有着坚定的原则和责任感。",
+            "阿根": "你像阿根一样，稳重可靠，是团队的中坚力量。既有强大的能力，又有温柔体贴的一面。",
+            "山新": "你像山新一样，活泼开朗，是团队的开心果。总能带来欢乐，善于调节气氛。",
+            "玄离": "你像玄离一样，随性自由，能力强大。看似懒散，实则关键时刻非常可靠。",
+            "风息": "你像风息一样，执着坚定，有自己的信念。虽然有时显得不合群，但内心有着强烈的责任感。",
+            "哪吒": "你像哪吒一样，直率果敢，行动力强。虽然有时冲动，但内心善良，重视友情。",
+            "清凝": "你像清凝一样，温柔体贴，善解人意。总是愿意帮助他人，是团队中的治愈力量。",
+            "鹿野": "你像鹿野一样，冷静观察，关键时刻出手。表面高冷，实则内心温暖，重视责任。",
+            "池年": "你像池年一样，有自己的坚持和信念。虽然有时显得固执，但内心有着对自然和平衡的执着追求。"
+        };
+
+        // 角色图标映射
+        const characterIcons = {
+            "小黑": "🐈",
+            "无限": "⚔️",
+            "小白": "🌸",
+            "老君": "🧙",
+            "阿根": "❄️",
+            "山新": "🎮",
+            "玄离": "🔥",
+            "风息": "🍃",
+            "哪吒": "🔐",
+            "清凝": "❤️‍🩹",
+            "鹿野": "🦌",
+            "池年": "🐯"
+        };
+
+        // 当前问题索引
+        let currentQuestionIndex = 0;
+        // 存储用户答案
+        const userAnswers = new Array(questions.length).fill(null);
+        // 角色分数
+        const characterScores = {};
+
+        // 初始化页面
+        function initPage() {
+            displayQuestion(currentQuestionIndex);
+            updateProgressBar();
+            updateNavigationButtons();
+        }
+
+        // 显示问题
+        function displayQuestion(index) {
+            const container = document.getElementById('questions-container');
+            const question = questions[index];
+            
+            let html = `
+                <div class="question-container">
+                    <div class="question-number">问题 ${index + 1}/${questions.length}</div>
+                    <h2>${question.text}</h2>
+                    <div class="options">
+            `;
+            
+            question.options.forEach((option, i) => {
+                const isSelected = userAnswers[index] === i;
+                html += `
+                    <div class="option ${isSelected ? 'selected' : ''}" data-index="${i}">
+                        <input type="radio" name="question-${index}" id="option-${index}-${i}" 
+                               ${isSelected ? 'checked' : ''}>
+                        <label for="option-${index}-${i}">${option.text}</label>
+                    </div>
+                `;
+            });
+            
+            html += `</div></div>`;
+            container.innerHTML = html;
+            
+            // 添加选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const optionIndex = parseInt(this.getAttribute('data-index'));
+                    selectOption(index, optionIndex);
+                });
+            });
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+            displayQuestion(questionIndex);
+        }
+
+        // 更新进度条
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        // 更新导航按钮
+        function updateNavigationButtons() {
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'block';
+            } else {
+                document.getElementById('next-btn').style.display = 'block';
+                document.getElementById('submit-btn').style.display = 'none';
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert('请先选择答案！');
+                return;
+            }
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+                updateProgressBar();
+                updateNavigationButtons();
+            }
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+                updateProgressBar();
+                updateNavigationButtons();
+            }
+        }
+
+        // 提交测试
+        function submitTest() {
+            if (userAnswers.includes(null)) {
+                alert('请完成所有问题！');
+                return;
+            }
+            
+            calculateScores();
+            showResult();
+        }
+
+        // 计算分数
+        function calculateScores() {
+            // 初始化所有角色分数为0
+            Object.keys(characterDescriptions).forEach(character => {
+                characterScores[character] = 0;
+            });
+            
+            // 根据用户答案计算分数
+            userAnswers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== null) {
+                    const selectedOption = questions[questionIndex].options[answerIndex];
+                    selectedOption.characters.forEach(character => {
+                        characterScores[character] += 2;
+                    });
+                }
+            });
+        }
+
+        // 显示结果
+        function showResult() {
+            // 找到分数最高的角色
+            let maxScore = -1;
+            let topCharacters = [];
+            
+            Object.keys(characterScores).forEach(character => {
+                if (characterScores[character] > maxScore) {
+                    maxScore = characterScores[character];
+                    topCharacters = [character];
+                } else if (characterScores[character] === maxScore) {
+                    topCharacters.push(character);
+                }
+            });
+            
+            // 如果有多个角色分数相同，随机选择一个
+            const resultCharacter = topCharacters[Math.floor(Math.random() * topCharacters.length)];
+            
+            // 显示结果
+            document.getElementById('character-name').textContent = resultCharacter;
+            document.getElementById('character-desc').textContent = characterDescriptions[resultCharacter];
+            
+            // 显示角色对应的图标
+            const characterIcon = characterIcons[resultCharacter] || "?";
+            document.getElementById('character-image').textContent = characterIcon;
+            
+            // 隐藏问题，显示结果
+            document.getElementById('questions-container').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+        }
+
+        // 重新开始测试
+        function restartTest() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            
+            // 显示问题，隐藏结果
+            document.getElementById('questions-container').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'flex';
+            document.getElementById('result-container').style.display = 'none';
+            
+            initPage();
+        }
+
+        // 事件监听
+        document.getElementById('next-btn').addEventListener('click', nextQuestion);
+        document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+        document.getElementById('submit-btn').addEventListener('click', submitTest);
+        document.getElementById('restart-btn').addEventListener('click', restartTest);
+
+        // 初始化页面
+        window.onload = initPage;
+    </script>
+</body>
+</html>
